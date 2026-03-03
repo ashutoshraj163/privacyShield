@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=380">
+  <title>Privacy Shield</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-logo">
+        <img src="../icons/icon-48.png" alt="Privacy Shield" class="logo-icon">
+        <div class="header-text">
+          <h1>Privacy Shield</h1>
+          <span class="subtitle">Hardening & Risk Scanner</span>
+        </div>
+      </div>
+      <div class="header-badge" id="statusBadge">
+        <span class="status-dot"></span>
+        <span class="status-text">Active</span>
+      </div>
+    </header>
+
+    <!-- Risk Score Gauge -->
+    <section class="risk-section">
+      <div class="gauge-container" id="gaugeContainer">
+        <svg class="gauge-svg" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" id="gradStop1" stop-color="#00e676"/>
+              <stop offset="100%" id="gradStop2" stop-color="#00e676"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Background arc -->
+          <circle class="gauge-bg" cx="80" cy="80" r="66" 
+                  stroke-dasharray="311 415" stroke-dashoffset="0"
+                  transform="rotate(135 80 80)"/>
+          <!-- Value arc -->
+          <circle class="gauge-fill" cx="80" cy="80" r="66" id="gaugeFill"
+                  stroke-dasharray="0 415" stroke-dashoffset="0"
+                  transform="rotate(135 80 80)" filter="url(#glow)"/>
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-score" id="gaugeScore">0.0</span>
+          <span class="gauge-label">/10</span>
+        </div>
+      </div>
+      <div class="risk-label" id="riskLabel">Scanning...</div>
+      <div class="site-url" id="siteUrl">—</div>
+    </section>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+      <!-- Trackers -->
+      <div class="stat-card" id="trackersCard">
+        <div class="stat-header">
+          <div class="stat-icon stat-icon-trackers">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <span class="stat-title">Trackers</span>
+          <span class="stat-count" id="trackerCount">0</span>
+        </div>
+        <div class="stat-breakdown" id="trackerBreakdown">
+          <div class="breakdown-row">
+            <span class="dot dot-analytics"></span>
+            <span class="breakdown-label">Analytics</span>
+            <span class="breakdown-value" id="analyticsCount">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-advertising"></span>
+            <span class="breakdown-label">Advertising</span>
+            <span class="breakdown-value" id="advertisingCount">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-social"></span>
+            <span class="breakdown-label">Social</span>
+            <span class="breakdown-value" id="socialCount">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-fingerprinting"></span>
+            <span class="breakdown-label">Fingerprinting</span>
+            <span class="breakdown-value" id="fpServiceCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fingerprinting Attempts -->
+      <div class="stat-card" id="fingerprintCard">
+        <div class="stat-header">
+          <div class="stat-icon stat-icon-fingerprint">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02.38 2.17 1 3"/><path d="M7 10.5c0-2.5 2.24-4.5 5-4.5s5 2 5 4.5"/><path d="M4.27 13.73a8 8 0 0 1 2.36-6.36"/><path d="M17.37 7.37a8 8 0 0 1 2.36 6.36"/><path d="M2 16c1-4.5 4-8 10-8s9 3.5 10 8"/>
+            </svg>
+          </div>
+          <span class="stat-title">Fingerprinting</span>
+          <span class="stat-count" id="fpCount">0</span>
+        </div>
+        <div class="stat-breakdown" id="fpBreakdown">
+          <div class="breakdown-row">
+            <span class="dot dot-canvas"></span>
+            <span class="breakdown-label">Canvas</span>
+            <span class="breakdown-value" id="canvasCount">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-audio"></span>
+            <span class="breakdown-label">Audio</span>
+            <span class="breakdown-value" id="audioCount">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-webgl"></span>
+            <span class="breakdown-label">WebGL</span>
+            <span class="breakdown-value" id="webglCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cookies -->
+      <div class="stat-card" id="cookiesCard">
+        <div class="stat-header">
+          <div class="stat-icon stat-icon-cookies">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="8" r="1" fill="currentColor"/><circle cx="10" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <span class="stat-title">Cookies</span>
+          <span class="stat-count" id="cookieTotal">0</span>
+        </div>
+        <div class="stat-breakdown">
+          <div class="breakdown-row">
+            <span class="dot dot-first-party"></span>
+            <span class="breakdown-label">1st Party</span>
+            <span class="breakdown-value" id="firstPartyCookies">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-third-party"></span>
+            <span class="breakdown-label">3rd Party</span>
+            <span class="breakdown-value" id="thirdPartyCookies">0</span>
+          </div>
+          <div class="breakdown-row">
+            <span class="dot dot-long-lived"></span>
+            <span class="breakdown-label">Long-lived</span>
+            <span class="breakdown-value" id="longLivedCookies">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WebRTC -->
+      <div class="stat-card" id="webrtcCard">
+        <div class="stat-header">
+          <div class="stat-icon stat-icon-webrtc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <span class="stat-title">WebRTC</span>
+          <span class="stat-count webrtc-status" id="webrtcStatus">Safe</span>
+        </div>
+        <div class="stat-breakdown" id="webrtcBreakdown">
+          <div class="breakdown-row" id="webrtcSafe">
+            <span class="safe-indicator">✓</span>
+            <span class="breakdown-label">No IP leaks detected</span>
+          </div>
+          <div class="leaked-ips" id="leakedIPs" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardening Toggles -->
+    <section class="hardening-section">
+      <h2 class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Hardening Modules
+      </h2>
+      <div class="toggles">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">Canvas Defender</span>
+            <span class="toggle-desc">Randomizes canvas fingerprint</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-canvas" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">Audio Defender</span>
+            <span class="toggle-desc">Spoofs AudioContext fingerprint</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-audio" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">WebGL Defender</span>
+            <span class="toggle-desc">Masks GPU & renderer info</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-webgl" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">Navigator Rotation</span>
+            <span class="toggle-desc">Rotates UA & hardware props</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-navigator" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-name">WebRTC Protection</span>
+            <span class="toggle-desc">Monitors IP leak attempts</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-webrtc" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Export -->
+    <section class="export-section">
+      <button class="export-btn" id="exportBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export Scan Report (JSON)
+      </button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Privacy Shield v1.0</span>
+      <span>•</span>
+      <span>100% Local Analysis</span>
+      <span>•</span>
+      <a href="https://github.com/nicholasbalasus/privacy-shield" target="_blank" class="footer-link">Open Source</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
