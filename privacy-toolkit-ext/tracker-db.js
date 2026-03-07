@@ -157,5 +157,4 @@ function lookupTracker(hostname) {
     return null;
 }
 
-// Export for use in background.js (ES module)
-export { TRACKER_DB, lookupTracker };
+// Available globally when loaded via manifest background scripts

@@ -3,6 +3,18 @@
   "name": "Privacy Shield",
   "version": "1.0.0",
   "description": "Open-source browser hardening toolkit & privacy risk scanner. Randomize fingerprints, detect trackers, and visualize website privacy risks.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "privacy-shield@example.com",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "allowed": false,
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
   "permissions": [
     "storage",
     "tabs",
@@ -14,22 +26,32 @@
     "<all_urls>"
   ],
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "scripts": [
+      "tracker-db.js",
+      "risk-engine.js",
+      "background.js"
+    ]
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
-    },
+    }
+  ],
+  "web_accessible_resources": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["inject.js"],
-      "run_at": "document_start",
-      "world": "MAIN",
-      "all_frames": true
+      "resources": [
+        "inject.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ],
   "action": {

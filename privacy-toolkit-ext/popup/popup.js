@@ -167,23 +167,22 @@
 
     // ─── Fetch Data from Background ────────────────────────
     function fetchData() {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
             if (!tabs || !tabs[0]) return;
 
             const tabId = tabs[0].id;
 
-            chrome.runtime.sendMessage(
-                { action: 'get_tab_data', tabId },
-                (response) => {
-                    renderData(response);
-                }
-            );
+            browser.runtime.sendMessage(
+                { action: 'get_tab_data', tabId }
+            ).then((response) => {
+                renderData(response);
+            });
         });
     }
 
     // ─── Settings Management ───────────────────────────────
     function loadSettings() {
-        chrome.runtime.sendMessage({ action: 'get_settings' }, (settings) => {
+        browser.runtime.sendMessage({ action: 'get_settings' }).then((settings) => {
             if (!settings || !settings.hardening) return;
             toggleIds.forEach(id => {
                 if (toggles[id]) {
@@ -199,7 +198,7 @@
             hardening[id] = toggles[id] ? toggles[id].checked : true;
         });
 
-        chrome.runtime.sendMessage({
+        browser.runtime.sendMessage({
             action: 'save_settings',
             settings: {
                 hardening,
@@ -217,54 +216,65 @@
 
     // ─── Export Report ─────────────────────────────────────
     DOM.exportBtn.addEventListener('click', () => {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
             if (!tabs || !tabs[0]) return;
 
-            chrome.runtime.sendMessage(
-                { action: 'get_tab_data', tabId: tabs[0].id },
-                (data) => {
-                    if (!data) return;
+            browser.runtime.sendMessage(
+                { action: 'get_tab_data', tabId: tabs[0].id }
+            ).then((data) => {
+                if (!data) return;
 
-                    const report = {
-                        tool: 'Privacy Shield v1.0',
-                        exported: new Date().toISOString(),
-                        url: data.url,
-                        riskScore: data.riskScore,
-                        trackers: data.trackers,
-                        fingerprinting: data.fingerprinting,
-                        cookies: data.cookies,
-                        webrtc: data.webrtc,
-                        thirdPartyDomains: data.thirdPartyDomains
-                    };
+                const report = {
+                    tool: 'Privacy Shield v1.0',
+                    exported: new Date().toISOString(),
+                    url: data.url,
+                    riskScore: data.riskScore,
+                    trackers: data.trackers,
+                    fingerprinting: data.fingerprinting,
+                    cookies: data.cookies,
+                    webrtc: data.webrtc,
+                    thirdPartyDomains: data.thirdPartyDomains
+                };
 
-                    const blob = new Blob(
-                        [JSON.stringify(report, null, 2)],
-                        { type: 'application/json' }
-                    );
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `privacy-shield-report-${Date.now()}.json`;
-                    a.click();
-                    URL.revokeObjectURL(url);
+                const blob = new Blob(
+                    [JSON.stringify(report, null, 2)],
+                    { type: 'application/json' }
+                );
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `privacy-shield-report-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
 
-                    // Visual feedback
-                    DOM.exportBtn.style.borderColor = 'rgba(0, 230, 118, 0.3)';
-                    DOM.exportBtn.style.color = 'var(--accent-green)';
-                    const origText = DOM.exportBtn.innerHTML;
-                    DOM.exportBtn.innerHTML = `
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-            Report Exported!
-          `;
-                    setTimeout(() => {
-                        DOM.exportBtn.innerHTML = origText;
-                        DOM.exportBtn.style.borderColor = '';
-                        DOM.exportBtn.style.color = '';
-                    }, 2000);
-                }
-            );
+                // Visual feedback
+                DOM.exportBtn.style.borderColor = 'rgba(0, 230, 118, 0.3)';
+                DOM.exportBtn.style.color = 'var(--accent-green)';
+
+                // Save original children safely (no innerHTML)
+                const origChildren = Array.from(DOM.exportBtn.childNodes).map(n => n.cloneNode(true));
+
+                // Build success icon via DOM API
+                const svgNS = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(svgNS, 'svg');
+                svg.setAttribute('width', '16');
+                svg.setAttribute('height', '16');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '2');
+                const polyline = document.createElementNS(svgNS, 'polyline');
+                polyline.setAttribute('points', '20 6 9 17 4 12');
+                svg.appendChild(polyline);
+
+                DOM.exportBtn.replaceChildren(svg, document.createTextNode(' Report Exported!'));
+
+                setTimeout(() => {
+                    DOM.exportBtn.replaceChildren(...origChildren);
+                    DOM.exportBtn.style.borderColor = '';
+                    DOM.exportBtn.style.color = '';
+                }, 2000);
+            });
         });
     });
 

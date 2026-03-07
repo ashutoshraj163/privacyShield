@@ -73,4 +73,4 @@ function getRiskLevel(score) {
     }
 }
 
-export { computeRisk, getRiskLevel, normalize };
+// Available globally when loaded via manifest background scripts

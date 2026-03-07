@@ -1,10 +1,8 @@
 /**
- * Privacy Shield — Background Service Worker
+ * Privacy Shield — Background Script (Firefox)
  * Handles network interception, tab state management, risk scoring, and message routing.
+ * Note: lookupTracker, computeRisk, getRiskLevel are loaded globally via manifest scripts array.
  */
-
-import { lookupTracker } from './tracker-db.js';
-import { computeRisk, getRiskLevel } from './risk-engine.js';
 
 // ─── Per-Tab State ────────────────────────────────────────
 const tabData = {};
@@ -56,13 +54,15 @@ function getBaseDomain(hostname) {
 }
 
 // ─── Network Request Interception ─────────────────────────
-chrome.webRequest.onBeforeRequest.addListener(
+browser.webRequest.onBeforeRequest.addListener(
     (details) => {
-        const { tabId, url, initiator } = details;
+        const { tabId, url } = details;
+        // Firefox uses originUrl instead of initiator
+        const initiator = details.originUrl || details.documentUrl || '';
         if (tabId < 0) return; // Ignore non-tab requests
 
         if (!tabData[tabId]) {
-            tabData[tabId] = createTabState(initiator || '');
+            tabData[tabId] = createTabState(initiator);
         }
 
         const state = tabData[tabId];
@@ -94,9 +94,11 @@ chrome.webRequest.onBeforeRequest.addListener(
 );
 
 // ─── Cookie Monitoring via Headers ────────────────────────
-chrome.webRequest.onHeadersReceived.addListener(
+browser.webRequest.onHeadersReceived.addListener(
     (details) => {
-        const { tabId, responseHeaders, url, initiator } = details;
+        const { tabId, responseHeaders, url } = details;
+        // Firefox uses originUrl instead of initiator
+        const initiator = details.originUrl || details.documentUrl || '';
         if (tabId < 0 || !responseHeaders) return;
         if (!tabData[tabId]) tabData[tabId] = createTabState('');
 
@@ -140,7 +142,7 @@ chrome.webRequest.onHeadersReceived.addListener(
 );
 
 // ─── Navigation — Reset Tab State ─────────────────────────
-chrome.webNavigation.onCommitted.addListener((details) => {
+browser.webNavigation.onCommitted.addListener((details) => {
     if (details.frameId === 0) { // Main frame only
         tabData[details.tabId] = createTabState(details.url);
         updateBadge(details.tabId, 0);
@@ -148,7 +150,7 @@ chrome.webNavigation.onCommitted.addListener((details) => {
 });
 
 // Clean up on tab close
-chrome.tabs.onRemoved.addListener((tabId) => {
+browser.tabs.onRemoved.addListener((tabId) => {
     delete tabData[tabId];
 });
 
@@ -157,12 +159,12 @@ function updateBadge(tabId, score) {
     const { color, level } = getRiskLevel(score);
     const text = score > 0 ? score.toFixed(1) : '';
 
-    chrome.action.setBadgeText({ text, tabId });
-    chrome.action.setBadgeBackgroundColor({ color, tabId });
+    browser.action.setBadgeText({ text, tabId });
+    browser.action.setBadgeBackgroundColor({ color, tabId });
 }
 
 // ─── Message Router ───────────────────────────────────────
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     // Handle fingerprinting detections from content script
     if (msg.action === 'fingerprint_detected') {
         const tabId = sender.tab?.id;
@@ -214,14 +216,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
     // Handle settings queries
     if (msg.action === 'get_settings') {
-        chrome.storage.local.get('settings', (result) => {
+        browser.storage.local.get('settings').then((result) => {
             sendResponse(result.settings || getDefaultSettings());
         });
         return true; // Async
     }
 
     if (msg.action === 'save_settings') {
-        chrome.storage.local.set({ settings: msg.settings }, () => {
+        browser.storage.local.set({ settings: msg.settings }).then(() => {
             sendResponse({ success: true });
         });
         return true; // Async
@@ -246,14 +248,14 @@ function getDefaultSettings() {
 }
 
 // Initialize settings on install
-chrome.runtime.onInstalled.addListener(() => {
-    chrome.storage.local.get('settings', (result) => {
+browser.runtime.onInstalled.addListener(() => {
+    browser.storage.local.get('settings').then((result) => {
         if (!result.settings) {
-            chrome.storage.local.set({ settings: getDefaultSettings() });
+            browser.storage.local.set({ settings: getDefaultSettings() });
         }
     });
 
-    // Generate new session seed
+    // Generate new session seed and store in local storage with a session prefix
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    chrome.storage.session.set({ sessionSeed: seed });
+    browser.storage.local.set({ _sessionSeed: seed });
 });
